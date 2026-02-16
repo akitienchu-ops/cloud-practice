@@ -63,11 +63,8 @@
         </div>
 
         <div class="question">
-          <label id="questionLabel" for="answer">How much cloud in this layer (0–8)?</label>
-          <div class="answer-row">
-            <input id="answer" type="number" min="0" max="8" step="0.5" inputmode="decimal" />
-            <button id="submitBtn">Submit</button>
-          </div>
+          <label id="questionLabel">How much cloud in this layer (0–8)?</label>
+          <div id="answerButtons" class="answer-buttons"></div>
           <div id="result" class="result" aria-live="polite"></div>
           <button id="nextBtn" class="next hidden">Next layer</button>
         </div>

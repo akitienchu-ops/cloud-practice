@@ -147,6 +147,36 @@ canvas {
 
 .question label {
   font-weight: 600;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.answer-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 600px;
+}
+
+.answer-buttons button {
+  padding: 12px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  background: #fff;
+  border: 2px solid #cdbb9a;
+  color: var(--ink);
+  transition: all 0.2s;
+}
+
+.answer-buttons button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.answer-buttons button:active {
+  transform: translateY(0);
 }
 
 .answer-row {
@@ -204,6 +234,17 @@ button.ghost {
   button {
     min-height: 44px;
     font-size: 15px;
+  }
+  
+  .answer-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+    gap: 10px;
+  }
+  
+  .answer-buttons button {
+    min-height: 50px;
+    font-size: 18px;
+    padding: 10px 6px;
   }
   
   input[type="number"] {

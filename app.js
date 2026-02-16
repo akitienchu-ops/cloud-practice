@@ -3,8 +3,7 @@ const ctx = canvas.getContext("2d");
 
 const roundText = document.getElementById("roundText");
 const layerText = document.getElementById("layerText");
-const answerInput = document.getElementById("answer");
-const submitBtn = document.getElementById("submitBtn");
+const answerButtonsContainer = document.getElementById("answerButtons");
 const resultEl = document.getElementById("result");
 const nextBtn = document.getElementById("nextBtn");
 const restartBtn = document.getElementById("restartBtn");
@@ -117,6 +116,30 @@ function resetLog() {
 function getSelectedPrecision() {
   const selected = Array.from(precisionInputs).find((input) => input.checked);
   return selected ? Number(selected.value) : 1;
+}
+
+function createAnswerButtons() {
+  answerButtonsContainer.innerHTML = "";
+  const precision = getSelectedPrecision();
+  const values = [];
+  
+  if (precision === 1) {
+    for (let i = 0; i <= 8; i++) {
+      values.push(i);
+    }
+  } else {
+    for (let i = 0; i <= 16; i++) {
+      values.push(i * 0.5);
+    }
+  }
+  
+  values.forEach(value => {
+    const btn = document.createElement("button");
+    btn.textContent = value;
+    btn.dataset.value = value;
+    btn.addEventListener("click", () => submitAnswer(value));
+    answerButtonsContainer.appendChild(btn);
+  });
 }
 
 function copyToClipboard(text) {
@@ -335,9 +358,6 @@ function setMode(value) {
 }
 
 function resetAnswer() {
-  answerInput.value = "";
-  answerInput.readOnly = false;
-  submitBtn.disabled = false;
   resultEl.textContent = "";
   nextBtn.classList.add("hidden");
 }
@@ -363,11 +383,10 @@ function updateUI() {
     : "How much cloud in this layer (0-8)?";
 }
 
-function submitAnswer() {
-  const value = Number(answerInput.value);
+function submitAnswer(value) {
   const isHalfStep = Math.abs(value * 2 - Math.round(value * 2)) < 1e-9;
   if (!Number.isFinite(value) || value < 0 || value > 8 || !isHalfStep) {
-    resultEl.textContent = "Enter a number from 0 to 8 in steps of 0.5.";
+    resultEl.textContent = "Invalid value.";
     return;
   }
   const roundAnswers = state.roundAnswers[state.round - 1];
@@ -375,8 +394,6 @@ function submitAnswer() {
   const correctValue = state.questionMode === "sky"
     ? 8 - currentLayer.count
     : currentLayer.count;
-  answerInput.readOnly = true;
-  submitBtn.disabled = true;
   const label = state.questionMode === "sky" ? "Blue sky" : "Cloud";
   resultEl.textContent = `${currentLayer.name} ${label} answer: ${correctValue.toFixed(1)}`;
   const storedValue = state.questionMode === "sky" ? 8 - value : value;
@@ -478,17 +495,10 @@ questionModes.forEach((input) => {
   });
 });
 
-submitBtn.addEventListener("click", submitAnswer);
-answerInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    if (submitBtn.disabled) {
-      nextStep();
-      return;
-    }
-    submitAnswer();
-  }
+precisionInputs.forEach((input) => {
+  input.addEventListener("change", createAnswerButtons);
 });
+
 nextBtn.addEventListener("click", nextStep);
 restartBtn.addEventListener("click", () => {
   state.round = 1;
@@ -519,4 +529,5 @@ exportBtn.addEventListener("click", () => {
   resultEl.textContent = `Exported ${reports.length} report(s).`;
 });
 
+createAnswerButtons();
 startRound();
